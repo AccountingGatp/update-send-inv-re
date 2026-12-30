@@ -41,15 +41,17 @@ Open http://localhost:3000, choose **Connect Gmail**, and approve view access fo
 
 ## Deploy on Vercel
 
-1. Import this folder as a Vercel project. Framework preset: Other. No build command. Output is served from `public/`, and `api/` becomes serverless functions.
+1. Import this folder as a Vercel project. Framework preset: Other. Build command `npm run build`. Output is served from `public/`, and `api/` becomes serverless functions.
 2. Add the environment variables above. Redeploy after saving them.
 3. Add the deployment URL’s `/api/oauth/callback` path as an authorized redirect URI, then open the site and connect Gmail.
 4. Set the date range, load mail, and run **Review for invoices**. The review covers the first 25 messages currently loaded. Narrow the dates if there are more.
 
-The refresh token is stored in a signed HttpOnly cookie in the browser that completed Connect Gmail. It is not written into the repository. Set `ACCESS_PASSWORD` before sharing the Vercel URL. Mail contents are sent to OpenAI only when you run a review.
+The refresh token is stored in a signed HttpOnly cookie in the browser that completed Connect Gmail. It is not written into the repository. Set `ACCESS_PASSWORD` before sharing the Vercel URL. Mail contents are sent to OpenAI when you run a review or create drafts from selected emails.
 
 ## Export invoices
 
-Use Node.js 20.19 or later. In Invoice review, select flagged messages for one customer and choose **Create invoice**. Each selection creates one editable line. Check the effective date and description, enter the product/service and full USD rate, and adjust quantities or add lines as needed. Changing the selection and reopening the editor starts a new draft.
+Use Node.js 20.19 or later. Run `npm ci` and `npm start` to build the browser export module and start the local server. On Vercel use `npm run build` with output directory `public`.
 
-Excel downloads the six line-item columns as an XLSX workbook. PDF also requires the issuer, customer, invoice number, terms and dates. Payment methods are display text. Exports do not send mail, collect payments or store invoices.
+Select flagged messages in Invoice review and choose **Create invoice**. The app reads the selected email bodies using an OpenAI model supporting structured outputs. Each customer gets a separate editable draft. Switch between drafts to check source lines and compare totals. Flat charges use one unit. Known income categories follow the import template. Verify amounts, dates and customer assignments before using a draft.
+
+Excel retains the six line-item columns. PDF includes available billing details. Both downloads run in the browser. The app does not send invoices or update QuickBooks.

@@ -5,3 +5,4 @@
 node_modules
 .gmail-token.json
 .gmail-token.json.tmp
+public/export.js*

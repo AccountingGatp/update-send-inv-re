@@ -33,7 +33,7 @@ const routes = {
   '/api/disconnect': require('./api/disconnect'),
   '/api/messages': require('./api/messages'),
   '/api/message': require('./api/message'),
-  '/api/invoice': require('./api/invoice'),
+  '/api/drafts': require('./api/drafts'),
   '/api/analyze': require('./api/analyze')
 };
 

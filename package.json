@@ -6,9 +6,12 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "esbuild lib/export.js --bundle --minify --outfile=public/export.js --format=esm",
+    "prestart": "npm run build"
   },
   "dependencies": {
+    "esbuild": "^0.28.2",
     "pdfkit": "^0.21.0",
     "write-excel-file": "^4.1.24"
   }
