@@ -1,0 +1,11 @@
+{
+  "name": "gatp-invoice-mail",
+  "private": true,
+  "description": "GATP mailbox review that flags emails requiring a new invoice.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
