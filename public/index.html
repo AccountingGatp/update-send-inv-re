@@ -90,6 +90,7 @@
   <div class="card stack">
     <div class="toolbar" style="margin-bottom:8px">
       <h2>Decisions</h2>
+      <button class="button primary" type="button" id="createInvoice" disabled>Create invoice</button>
       <div class="spacer"></div>
       <label class="check"><input id="showClear" type="checkbox"> Show messages with no invoice</label>
     </div>
@@ -97,8 +98,66 @@
   </div>
 </section>
 </main>
+<dialog id="invoice" aria-labelledby="invoiceTitle">
+  <form id="invoiceForm">
+    <div class="toolbar">
+      <h2 id="invoiceTitle">Create invoice</h2>
+      <div class="spacer"></div>
+      <button class="button" type="button" id="closeInvoice">Close</button>
+    </div>
+    <p class="muted">One invoice for one customer. Check each charge and enter the full rate in USD.</p>
+    <details open>
+      <summary>Billing details · PDF only</summary>
+      <div class="billing">
+        <label class="field">Business name<input name="issuer" maxlength="80" required></label>
+        <label class="field">Business address<input name="address" maxlength="120"></label>
+        <label class="field">Email / phone<input name="contact" maxlength="120"></label>
+        <label class="field">Bill to<input name="customer" maxlength="80" required></label>
+        <label class="field">Invoice number<input name="number" maxlength="80" required></label>
+        <label class="field">Terms<input name="terms" maxlength="80" value="Due on receipt" required></label>
+        <label class="field">Invoice date<input name="issued" type="date" required></label>
+        <label class="field">Due date<input name="due" type="date" required></label>
+        <label class="field">Ways to pay<input name="payment" maxlength="120"></label>
+      </div>
+      <label class="field">Note to customer<textarea name="note" maxlength="600"></textarea></label>
+    </details>
+    <div id="lines"></div>
+    <div class="toolbar">
+      <button class="button" type="button" id="addLine">+ Add line</button>
+      <div class="spacer"></div>
+      <strong id="total"></strong>
+    </div>
+    <p id="invoiceError" role="alert"></p>
+    <div class="toolbar">
+      <span class="muted">Excel includes line items only.</span>
+      <div class="spacer"></div>
+      <button class="button" type="submit" value="xlsx" formnovalidate>Download Excel</button>
+      <button class="button primary" type="submit" value="pdf">Download PDF</button>
+    </div>
+  </form>
+</dialog>
+<template id="lineTemplate">
+  <fieldset>
+    <legend></legend>
+    <div class="lineFields">
+      <label class="field">Service Date<input type="date" name="service"></label>
+      <label class="field">Product/service<input name="product" list="services" maxlength="100" required></label>
+      <label class="field">Description<input name="description" maxlength="300" required></label>
+      <label class="field">Qty<input name="qty" type="number" value="1" min="0.01" step="0.01" max="99999.99" required></label>
+      <label class="field">Rate ($)<input name="rate" type="number" step="0.01" required></label>
+      <label class="field">Amount<output></output></label>
+      <button type="button" class="button">Remove</button>
+    </div>
+  </fieldset>
+</template>
+<datalist id="services">
+  <option>Rental Income</option><option>Building Maintenance-Income</option>
+  <option>Insurance-Income</option><option>Taxes Income</option>
+  <option>Marketing Income</option><option>Utility-Water Income</option>
+</datalist>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script src="/app.js"></script>
+<script src="/invoice.js"></script>
 </body>
 </html>

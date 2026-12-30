@@ -33,6 +33,7 @@ The existing send-only Gmail token cannot read mail. Connect Gmail again from th
 ## Run locally
 
 ```sh
+npm ci
 npm start
 ```
 
@@ -46,3 +47,9 @@ Open http://localhost:3000, choose **Connect Gmail**, and approve view access fo
 4. Set the date range, load mail, and run **Review for invoices**. The review covers the first 25 messages currently loaded. Narrow the dates if there are more.
 
 The refresh token is stored in a signed HttpOnly cookie in the browser that completed Connect Gmail. It is not written into the repository. Set `ACCESS_PASSWORD` before sharing the Vercel URL. Mail contents are sent to OpenAI only when you run a review.
+
+## Export invoices
+
+Use Node.js 20.19 or later. In Invoice review, select flagged messages for one customer and choose **Create invoice**. Each selection creates one editable line. Check the effective date and description, enter the product/service and full USD rate, and adjust quantities or add lines as needed. Changing the selection and reopening the editor starts a new draft.
+
+Excel downloads the six line-item columns as an XLSX workbook. PDF also requires the issuer, customer, invoice number, terms and dates. Payment methods are display text. Exports do not send mail, collect payments or store invoices.

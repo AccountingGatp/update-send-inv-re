@@ -147,6 +147,25 @@ function renderReader(message) {
   reader.append(title, meta, body);
 }
 
+const selectedEmails = new Set();
+
+function selectCell(row, label, checked, change) {
+  const cell = document.createElement(row.parentElement?.tagName === "THEAD" ? "th" : "td");
+  cell.className = "selection";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.setAttribute("aria-label", label);
+  box.checked = checked;
+  box.onchange = () => change(box.checked);
+  cell.onclick = event => {
+    event.stopPropagation();
+    if (event.target === cell) box.click();
+  };
+  cell.append(box);
+  row.prepend(cell);
+  return box;
+}
+
 function renderReview() {
   const needed = state.decisions.filter(item => item.needsNewInvoice);
   $("reviewedCount").textContent = String(state.decisions.length);
@@ -154,6 +173,12 @@ function renderReview() {
   $("clearCount").textContent = String(state.decisions.length - needed.length);
   const host = $("decisionTable");
   host.replaceChildren();
+  const create = $("createInvoice");
+  function sync() {
+    create.disabled = !selectedEmails.size;
+    create.textContent = "Create invoice" + (selectedEmails.size ? " (" + selectedEmails.size + ")" : "");
+  }
+  sync();
   const visible = $("showClear").checked ? state.decisions : needed;
   if (!state.decisions.length) {
     const empty = document.createElement("p");
@@ -178,6 +203,13 @@ function renderReview() {
     headings.append(cell);
   });
   head.append(headings);
+  const all = selectCell(headings, "Select all flagged emails", selectedEmails.size === needed.length, checked => {
+    needed.forEach(item => checked ? selectedEmails.add(item) : selectedEmails.delete(item));
+    renderReview();
+  });
+  all.disabled = !needed.length;
+  all.checked = needed.length > 0 && selectedEmails.size === needed.length;
+  all.indeterminate = selectedEmails.size > 0 && !all.checked;
   const body = document.createElement("tbody");
   for (const item of visible) {
     const row = document.createElement("tr");
@@ -194,6 +226,15 @@ function renderReview() {
     });
     cells[5].className = "reason";
     row.append(...cells);
+    if (item.needsNewInvoice) {
+      selectCell(row, "Select " + item.subject, selectedEmails.has(item), checked => {
+        if (checked) selectedEmails.add(item);
+        else selectedEmails.delete(item);
+        all.checked = selectedEmails.size === needed.length;
+        all.indeterminate = selectedEmails.size > 0 && !all.checked;
+        sync();
+      });
+    } else row.prepend(document.createElement("td"));
     row.addEventListener("click", () => { page("inbox"); openMessage(item.id); });
     row.style.cursor = "pointer";
     body.append(row);
@@ -270,6 +311,7 @@ async function review() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids })
     });
+    selectedEmails.clear();
     state.decisions = data.decisions || [];
     $("reviewSummary").textContent = data.summary || "Review complete.";
     renderReview();

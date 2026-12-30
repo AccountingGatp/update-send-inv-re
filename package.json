@@ -3,9 +3,13 @@
   "private": true,
   "description": "GATP mailbox review that flags emails requiring a new invoice.",
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "start": "node server.js"
+  },
+  "dependencies": {
+    "pdfkit": "^0.21.0",
+    "write-excel-file": "^4.1.24"
   }
 }
