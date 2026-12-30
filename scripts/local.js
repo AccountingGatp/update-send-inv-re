@@ -20,21 +20,21 @@ function loadEnv(file) {
   }
 }
 
-loadEnv(path.join(__dirname, '.env'));
+loadEnv(path.join(__dirname, '../.env'));
 
-const root = path.join(__dirname, 'public');
+const root = path.join(__dirname, '../public');
 const port = Number(process.env.PORT) || 3000;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const routes = {
-  '/api/status': require('./api/status'),
-  '/api/login': require('./api/login'),
-  '/api/connect': require('./api/connect'),
-  '/api/oauth/callback': require('./api/oauth/callback'),
-  '/api/disconnect': require('./api/disconnect'),
-  '/api/messages': require('./api/messages'),
-  '/api/message': require('./api/message'),
-  '/api/drafts': require('./api/drafts'),
-  '/api/analyze': require('./api/analyze')
+  '/api/status': require('../api/status'),
+  '/api/login': require('../api/login'),
+  '/api/connect': require('../api/connect'),
+  '/api/oauth/callback': require('../api/oauth/callback'),
+  '/api/disconnect': require('../api/disconnect'),
+  '/api/messages': require('../api/messages'),
+  '/api/message': require('../api/message'),
+  '/api/drafts': require('../api/drafts'),
+  '/api/analyze': require('../api/analyze')
 };
 
 const server = http.createServer(async (req, res) => {

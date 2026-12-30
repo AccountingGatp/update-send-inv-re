@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return http.send(res, 405, { error: 'Use POST.' });
   try {
     if (!http.guard(req, res)) return;
-    const { id } = req.body ?? await http.readJson(req);
+    const { id } = await http.readJson(req);
     if (typeof id !== 'string' || !google.MESSAGE_ID.test(id)) throw http.fail(400, 'Select an email.');
     const key = process.env.OPENAI_API_KEY;
     if (!key) throw http.fail(400, 'OpenAI is not configured.');

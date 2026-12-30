@@ -6,7 +6,7 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/local.js",
     "build": "esbuild lib/export.js --bundle --minify --outfile=public/export.js --format=esm",
     "prestart": "npm run build"
   },
