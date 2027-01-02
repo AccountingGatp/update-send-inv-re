@@ -4,11 +4,11 @@ A small Vercel app that reads one Gmail mailbox, lists it like a mail client, an
 
 A new invoice is indicated when a message says a billed amount will change from a date. Example: “there will be an increase in rent from January 8.” Newsletters, receipts, and requests for an invoice that already exists are not flagged.
 
-**Upload** opens first. Saved files live in IndexedDB in this browser profile. PDF previews use PDF.js. Excel and CSV previews display formatted cell values by sheet. For scans, supply a searchable PDF. Use Preview to switch between saved invoices.
+**Upload** opens first. Uploads stay in memory for the current check. Reloading clears them. PDF previews use PDF.js. Excel and CSV previews display formatted cell values by sheet. For scans, supply a searchable PDF. For multiple uploads, use Current invoice to switch files.
 
 Select the invoice date and choose **Check invoice**. This searches the full local calendar month, including archived Gmail messages from john.sonmez@gmail.com. Connect Gmail from Inbox first. Only subjects or current message text explicitly identifying RE1 or Real Estate 1 qualify. Untagged replies, mixed numbered projects and attachment-only mentions can be missed.
 
-Checking sends extracted invoice rows and matching messages to OpenAI in groups of up to 12. Select a change to inspect the email quote and highlighted invoice row. Missing items without a row appear above the preview. The original file stays unchanged. Verify results manually, especially corrections across groups. Email attachments are excluded.
+Checking sends extracted invoice rows and matching messages to OpenAI in groups of up to 12. Select a change to inspect the email quote and highlighted invoice row. Missing items without a row appear above the preview. Red indicates an absent charge, orange a different amount and green a match. Ambiguous evidence requires manual review. The check never writes to QBO or edits the invoice. Verify results manually, especially corrections across groups. Email attachments are excluded.
 
 ## What you configure
 

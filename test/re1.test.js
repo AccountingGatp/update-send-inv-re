@@ -37,11 +37,32 @@ test('sender match uses the address rather than display name', () => {
 
 test('comparison binds each finding to its source and a valid row or missing marker', () => {
   const messages = [{id:'aaaaaaaa',subject:'RE1',body:'Raise rent to 500'}];
-  const change = {status:'different',entry:'Rent',quote:'Raise rent',row:1};
+  const change = {status:'present',entry:'Rent',quote:'Raise rent to 500',row:1,emailAmount:'500',invoiceAmount:'450'};
   const check = overrides => validate([{id:'aaaaaaaa', changes:[{...change,...overrides}]}],messages,['Rent 450']);
   assert.equal(check({})[0].id,'aaaaaaaa');
-  assert.equal(check({status:'missing',row:0})[0].row,0);
+  assert.equal(check({status:'missing',row:0,invoiceAmount:''})[0].status,'missing');
+  assert.equal(check({})[0].status,'different');
   assert.throws(()=>check({quote:'Raise rent to 600'}));
   assert.throws(()=>check({row:2}));
   assert.throws(()=>validate([],messages,[]));
+});
+
+test('checks each charge including matches and keeps unsupported amounts unverified', () => {
+  const messages = [{id:'mail', subject:'RE1', body:'Rent $1,250.00, parking $65, water $50 and credit ($25)'}];
+  const rows = ['Page 1 | Rent 1250', 'Page 1 | Parking $65.01', 'Page 1 | Credit -25.00'];
+  const changes = [
+    ['Rent','$1,250.00',1,'1250'],
+    ['parking','$65',2,'$65.01'],
+    ['water','$50',0,''],
+    ['credit','($25)',3,'-25.00']
+  ].map(([entry,emailAmount,row,invoiceAmount]) => ({
+    entry, quote:entry+' '+emailAmount, emailAmount, row, invoiceAmount, status:row?'present':'missing'
+  }));
+  const compare = () => validate([{id:'mail',changes}],messages,rows).map(c=>c.status);
+  assert.deepEqual(compare(),['applied','different','missing','applied']);
+  changes[0].invoiceAmount = '250';
+  changes[1].invoiceAmount = '$65';
+  changes[2].row = 1;
+  changes[3].emailAmount = '25';
+  assert.deepEqual(compare(),Array(4).fill('uncertain'));
 });

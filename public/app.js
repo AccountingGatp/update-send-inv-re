@@ -389,87 +389,9 @@ if (auth && authNotes[auth]) {
 
 refreshStatus().catch(error => notify(error.message, true));
 
-async function withFiles(mode, action) {
-  const db = await new Promise((resolve, reject) => {
-    const request = indexedDB.open("invoice-uploads", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("files", { autoIncrement: true });
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-  try {
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction("files", mode);
-      transaction.oncomplete = resolve;
-      transaction.onabort = () => reject(transaction.error);
-      try {
-        action(transaction.objectStore("files"));
-      } catch (error) {
-        transaction.abort();
-        reject(error);
-      }
-    });
-  } finally {
-    db.close();
-  }
-}
+$("navUploads").addEventListener("click", () => page("uploads"));
 
-async function refreshFiles() {
-  const list = $("fileList");
-  const rows = document.createDocumentFragment();
-  try {
-    await withFiles("readonly", store => {
-      store.openCursor(null, "prev").onsuccess = event => {
-        const cursor = event.target.result;
-        if (!cursor) return;
-        const file = cursor.value;
-        const key = cursor.key;
-        const row = document.createElement("div");
-        row.className = "file-row";
-        const preview = document.createElement("button");
-        preview.className = "button";
-        preview.textContent = "Preview";
-        preview.onclick = () => showInvoice(file, key);
-        const download = document.createElement("button");
-        download.className = "button";
-        download.textContent = "Download";
-        download.onclick = () => {
-          const link = document.createElement("a");
-          link.href = URL.createObjectURL(file);
-          link.download = file.name;
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-        };
-        const remove = document.createElement("button");
-        remove.className = "button";
-        remove.textContent = "Remove";
-        remove.onclick = async () => {
-          if (!confirm("Remove " + file.name + " from this browser?")) return;
-          try {
-            await withFiles("readwrite", files => files.delete(key));
-            clearInvoice(key);
-            $("uploadStatus").textContent = "File removed.";
-            await refreshFiles();
-          } catch {
-            $("uploadStatus").textContent = "Could not remove file.";
-          }
-        };
-        row.append(file.name + " (" + Math.ceil(file.size / 1024) + " KB)", preview, download, remove);
-        rows.append(row);
-        cursor.continue();
-      };
-    });
-    list.replaceChildren(rows.childElementCount ? rows : "No files saved yet.");
-  } catch {
-    list.textContent = "Could not load files. Check browser storage permissions.";
-  }
-}
-
-$("navUploads").addEventListener("click", () => {
-  page("uploads");
-  refreshFiles();
-});
-
-$("uploadForm").addEventListener("submit", async event => {
+$("uploadForm").addEventListener("submit", event => {
   event.preventDefault();
   const files = Array.from($("documents").files);
   const status = $("uploadStatus");
@@ -477,27 +399,13 @@ $("uploadForm").addEventListener("submit", async event => {
     status.textContent = "Choose non-empty PDF, Excel or CSV files.";
     return;
   }
-  const button = event.currentTarget.querySelector("button");
-  button.disabled = $("documents").disabled = true;
-  status.textContent = "Saving…";
-  try {
-    let first;
-    await withFiles("readwrite", store => {
-      for (const file of files) {
-        const request = store.add(file);
-        if (!first) first = request;
-      }
-    });
-    showInvoice(files[0], first.result);
-    $("documents").value = "";
-    status.textContent = "Saved to this browser.";
-    await refreshFiles();
-  } catch {
-    status.textContent = "Upload failed. Check available browser storage and permissions.";
-  } finally {
-    button.disabled = $("documents").disabled = false;
-  }
+  status.textContent = "";
+  const picker = $("currentFile");
+  picker.replaceChildren(...files.map((file, index) => new Option(file.name, index)));
+  picker.parentElement.hidden = files.length < 2;
+  picker.onchange = () => showInvoice(files[picker.selectedIndex]);
+  showInvoice(files[0]);
+  $("documents").value = "";
 });
 
 initializeCheck();
-refreshFiles();

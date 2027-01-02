@@ -19,16 +19,8 @@ function resetResults() {
   $("compare").disabled = !activeInvoice?.ready;
 }
 
-function clearInvoice(key) {
-  if (activeInvoice?.key !== key) return;
-  activeInvoice = null;
-  $("filename").textContent = "Invoice preview";
-  $("preview").textContent = "Choose an invoice.";
-  resetResults();
-}
-
-async function showInvoice(file, key) {
-  const doc = activeInvoice = {key, rows: [], targets: [], ready: false};
+async function showInvoice(file) {
+  const doc = activeInvoice = {rows: [], targets: [], ready: false};
   resetResults();
   $("filename").textContent = file.name;
   $("preview").textContent = "Preparing preview…";
@@ -139,6 +131,20 @@ function initializeCheck() {
   $("checkForm").onsubmit = checkInvoice;
 }
 
+const chargeLabels = {
+  missing: "MISSING IN INVOICE",
+  different: "AMOUNT MISMATCH",
+  applied: "MATCH",
+  uncertain: "REVIEW MANUALLY"
+};
+
+function chargeDescription(change) {
+  const parts = [chargeLabels[change.status], change.entry];
+  if (change.emailAmount) parts.push("Email " + change.emailAmount);
+  if (change.invoiceAmount) parts.push("Invoice " + change.invoiceAmount);
+  return parts.join(" · ");
+}
+
 async function checkInvoice(event) {
   event.preventDefault();
   if (!activeInvoice?.ready) return;
@@ -171,7 +177,7 @@ async function checkInvoice(event) {
     $("findings").textContent = changes.length ? "" : ids.size ? "No applicable changes identified. Verify manually." : "";
     changes.sort((a,b)=>Number(a.status==="applied")-Number(b.status==="applied"));
     for (const change of changes) {
-      const button = element("button", change.status.toUpperCase() + " · " + change.entry);
+      const button = element("button", chargeDescription(change));
       button.className = "finding " + change.status;
       button.onclick = () => selectChange(change, button);
       $("findings").append(button);
@@ -190,8 +196,10 @@ async function selectChange(change, button) {
   $("preview").querySelector(".flag")?.classList.remove("flag");
   const target = activeInvoice.targets[change.row-1];
   $("annotation").hidden = false;
-  $("annotation").textContent = change.status.toUpperCase() + " · " + change.entry +
-    (target ? " — " + activeInvoice.rows[change.row-1] : " — No matching invoice line");
+  $("annotation").className = change.status;
+  $("preview").dataset.status = change.status;
+  $("annotation").textContent = chargeDescription(change) +
+    (target ? " — " + activeInvoice.rows[change.row-1] : change.status === "missing" ? " — No matching invoice line" : "");
   if (target) {
     target.classList.add("flag");
     const panel = $("preview");

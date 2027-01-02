@@ -108,7 +108,7 @@
       <label for="documents">PDF, Excel (.xls or .xlsx) or CSV files</label>
       <input id="documents" type="file" accept=".pdf,.xls,.xlsx,.csv" multiple required>
     </div>
-    <p class="muted">Files are saved in this browser profile. Clearing site data removes them.</p>
+    <p class="muted">Uploads are temporary. Reloading the page clears them.</p>
     <button class="button primary" type="submit">Upload files</button>
     <p role="status" id="uploadStatus"></p>
   </form>
@@ -125,16 +125,15 @@
   </form>
   <div class="previews">
     <section class="card"><h2 id="filename">Invoice preview</h2>
+      <label class="field" hidden>Current invoice<select id="currentFile"></select></label>
       <div id="annotation" hidden></div>
-      <div id="preview">Upload an invoice or preview a saved file below.</div>
+      <div id="preview">Upload an invoice to preview it here.</div>
     </section>
     <section class="card"><h2>John’s updates</h2>
       <div id="findings">Check an invoice to see changes here.</div>
       <div id="source"></div>
     </section>
   </div>
-  <h2>Saved files</h2>
-  <div class="card" id="fileList"></div>
 </section>
 </main>
 <dialog id="invoice" aria-labelledby="invoiceTitle">
