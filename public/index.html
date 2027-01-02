@@ -33,6 +33,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
       Invoice review
     </button>
+    <button type="button" id="navUploads">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+      Uploads
+    </button>
   </nav>
   <div class="side-note">
     <b id="mailboxLabel">Mailbox</b>
@@ -56,7 +60,7 @@
     <div class="toolbar">
       <div class="field date-field"><label for="fromDate">From</label><input id="fromDate" type="date" required></div>
       <div class="field date-field"><label for="toDate">To</label><input id="toDate" type="date" required></div>
-      <div class="field address-field"><label for="fromAddress">From address</label><input id="fromAddress" type="email" placeholder="Optional sender filter" autocomplete="off"></div>
+      <div class="field address-field"><label for="fromAddress">From address</label><input id="fromAddress" value="ryan@bluntdcones.com" type="email" placeholder="Optional sender filter" autocomplete="off"></div>
       <label class="check"><input id="allMail" type="checkbox"> All mail</label>
       <button class="button primary" type="button" id="loadMail">Load mail</button>
       <button class="button" type="button" id="reviewMail">Review for invoices</button>
@@ -96,6 +100,20 @@
     </div>
     <div id="decisionTable"></div>
   </div>
+</section>
+<section id="uploadsPage" hidden>
+  <header class="header"><h1>Uploads</h1></header>
+  <form class="card" id="uploadForm">
+    <div class="field">
+      <label for="documents">PDF, Excel (.xls or .xlsx) or CSV files</label>
+      <input id="documents" type="file" accept=".pdf,.xls,.xlsx,.csv" multiple required>
+    </div>
+    <p class="muted">Files stay in this browser profile. Anyone using it can access them. Clearing site data removes them.</p>
+    <button class="button primary" type="submit">Upload files</button>
+    <p role="status" id="uploadStatus"></p>
+  </form>
+  <h2>Saved files</h2>
+  <div class="card" id="fileList"></div>
 </section>
 </main>
 <dialog id="invoice" aria-labelledby="invoiceTitle">

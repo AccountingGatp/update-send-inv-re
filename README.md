@@ -4,7 +4,7 @@ A small Vercel app that reads one Gmail mailbox, lists it like a mail client, an
 
 A new invoice is indicated when a message says a billed amount will change from a date. Example: “there will be an increase in rent from January 8.” Newsletters, receipts, and requests for an invoice that already exists are not flagged.
 
-The sidebar has two items: **Inbox** and **Invoice review**.
+**Uploads** saves PDF, XLS, XLSX and CSV files in IndexedDB in the current browser profile. Files can be downloaded or removed locally and are excluded from invoice analysis.
 
 ## What you configure
 

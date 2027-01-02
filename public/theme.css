@@ -249,3 +249,8 @@ td.reason { min-width: 220px; }
   .lineFields, .billing { grid-template-columns: repeat(auto-fit,minmax(min(170px,100%),1fr)); }
 }
 .selection input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+.nav { flex-wrap: wrap; }
+.file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.file-row + .file-row { margin-top: 12px; }
+.file-row button:first-of-type { margin-left: auto; }
