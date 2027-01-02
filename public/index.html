@@ -25,17 +25,17 @@
 <aside>
   <div class="brand"><strong>GATP</strong><div>Invoice mail review</div></div>
   <nav class="nav" aria-label="Main navigation">
-    <button type="button" id="navInbox" class="active" aria-current="page">
+    <button type="button" id="navUploads" class="active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
+      Upload
+    </button>
+    <button type="button" id="navInbox">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
       Inbox
     </button>
     <button type="button" id="navReview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
       Invoice review
-    </button>
-    <button type="button" id="navUploads">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg>
-      Uploads
     </button>
   </nav>
   <div class="side-note">
@@ -44,11 +44,11 @@
   </div>
 </aside>
 <main>
-<section id="inboxPage">
+<section id="inboxPage" hidden>
   <header class="header">
     <div>
       <div class="eyebrow">Accounting operations</div>
-      <h1>Inbox</h1>
+      <h1>Inbox · RE1 only</h1>
       <p class="muted">Read mail from the connected Gmail account for the dates you choose.</p>
     </div>
     <div class="header-actions">
@@ -65,7 +65,7 @@
       <button class="button primary" type="button" id="loadMail">Load mail</button>
       <button class="button" type="button" id="reviewMail">Review for invoices</button>
     </div>
-    <p class="notice" id="rangeNote">Leave From address blank to read the whole mailbox. All mail includes archived and sent messages. Otherwise only Inbox is listed.</p>
+    <p class="notice" id="rangeNote">Leave From address blank to see all RE1 senders. All mail includes archived and sent messages. Otherwise only Inbox is listed.</p>
   </div>
   <div class="mail" id="mail">
     <div class="mail-list" id="mailList" role="list"></div>
@@ -92,7 +92,7 @@
     </div>
   </div>
   <div class="card stack">
-    <div class="toolbar" style="margin-bottom:8px">
+    <div class="toolbar review-controls">
       <h2>Decisions</h2>
       <button class="button primary" type="button" id="createInvoice" disabled>Create invoice</button>
       <div class="spacer"></div>
@@ -101,17 +101,38 @@
     <div id="decisionTable"></div>
   </div>
 </section>
-<section id="uploadsPage" hidden>
-  <header class="header"><h1>Uploads</h1></header>
+<section id="uploadsPage">
+  <header class="header"><h1>Upload · RE1 invoice check</h1></header>
   <form class="card" id="uploadForm">
     <div class="field">
       <label for="documents">PDF, Excel (.xls or .xlsx) or CSV files</label>
       <input id="documents" type="file" accept=".pdf,.xls,.xlsx,.csv" multiple required>
     </div>
-    <p class="muted">Files stay in this browser profile. Anyone using it can access them. Clearing site data removes them.</p>
+    <p class="muted">Files are saved in this browser profile. Clearing site data removes them.</p>
     <button class="button primary" type="submit">Upload files</button>
     <p role="status" id="uploadStatus"></p>
   </form>
+  <form class="card" id="checkForm">
+    <div class="check-controls">
+      <label class="field">Month<select id="month"></select></label>
+      <label class="field">Day<select id="day"></select></label>
+      <label class="field">Year<select id="year"></select></label>
+      <button class="button primary" id="compare" disabled>Check invoice</button>
+    </div>
+    <p id="period"></p>
+    <p class="muted">Only messages explicitly mentioning RE1 or Real Estate 1 are included. Checking sends invoice text and matching RE1 emails to OpenAI. Review flags before changing an invoice. Email attachments are excluded.</p>
+    <strong id="progress" role="status"></strong>
+  </form>
+  <div class="previews">
+    <section class="card"><h2 id="filename">Invoice preview</h2>
+      <div id="annotation" hidden></div>
+      <div id="preview">Upload an invoice or preview a saved file below.</div>
+    </section>
+    <section class="card"><h2>John’s updates</h2>
+      <div id="findings">Check an invoice to see changes here.</div>
+      <div id="source"></div>
+    </section>
+  </div>
   <h2>Saved files</h2>
   <div class="card" id="fileList"></div>
 </section>
@@ -179,6 +200,7 @@
 </datalist>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/check.js"></script>
 <script src="/app.js"></script>
 <link rel="modulepreload" href="/export.js">
 <script src="/invoice.js"></script>

@@ -24,8 +24,9 @@ loadEnv(path.join(__dirname, '../.env'));
 
 const root = path.join(__dirname, '../public');
 const port = Number(process.env.PORT) || 3000;
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+const types = { '.mjs': 'text/javascript', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const routes = {
+  '/api/compare': require('../api/compare'),
   '/api/status': require('../api/status'),
   '/api/login': require('../api/login'),
   '/api/connect': require('../api/connect'),

@@ -7,11 +7,13 @@
   },
   "scripts": {
     "start": "node scripts/local.js",
-    "build": "esbuild lib/export.js --bundle --minify --outfile=public/export.js --format=esm",
+    "build": "esbuild lib/export.js --bundle --minify --outfile=public/export.js --format=esm && cp node_modules/pdfjs-dist/build/pdf.min.mjs node_modules/pdfjs-dist/build/pdf.worker.min.mjs node_modules/@e965/xlsx/xlsx.mjs public/",
     "prestart": "npm run build"
   },
   "dependencies": {
+    "@e965/xlsx": "^0.20.3",
     "esbuild": "^0.28.2",
+    "pdfjs-dist": "^5.4.624",
     "pdfkit": "^0.21.0",
     "write-excel-file": "^4.1.24"
   }

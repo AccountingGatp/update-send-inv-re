@@ -6,3 +6,6 @@ node_modules
 .gmail-token.json
 .gmail-token.json.tmp
 public/export.js*
+
+public/pdf*.mjs
+public/xlsx.mjs

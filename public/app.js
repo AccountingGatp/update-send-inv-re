@@ -425,6 +425,10 @@ async function refreshFiles() {
         const key = cursor.key;
         const row = document.createElement("div");
         row.className = "file-row";
+        const preview = document.createElement("button");
+        preview.className = "button";
+        preview.textContent = "Preview";
+        preview.onclick = () => showInvoice(file, key);
         const download = document.createElement("button");
         download.className = "button";
         download.textContent = "Download";
@@ -442,13 +446,14 @@ async function refreshFiles() {
           if (!confirm("Remove " + file.name + " from this browser?")) return;
           try {
             await withFiles("readwrite", files => files.delete(key));
+            clearInvoice(key);
             $("uploadStatus").textContent = "File removed.";
             await refreshFiles();
           } catch {
             $("uploadStatus").textContent = "Could not remove file.";
           }
         };
-        row.append(file.name + " (" + Math.ceil(file.size / 1024) + " KB)", download, remove);
+        row.append(file.name + " (" + Math.ceil(file.size / 1024) + " KB)", preview, download, remove);
         rows.append(row);
         cursor.continue();
       };
@@ -476,9 +481,14 @@ $("uploadForm").addEventListener("submit", async event => {
   button.disabled = $("documents").disabled = true;
   status.textContent = "Saving…";
   try {
+    let first;
     await withFiles("readwrite", store => {
-      for (const file of files) store.add(file);
+      for (const file of files) {
+        const request = store.add(file);
+        if (!first) first = request;
+      }
     });
+    showInvoice(files[0], first.result);
     $("documents").value = "";
     status.textContent = "Saved to this browser.";
     await refreshFiles();
@@ -488,3 +498,6 @@ $("uploadForm").addEventListener("submit", async event => {
     button.disabled = $("documents").disabled = false;
   }
 });
+
+initializeCheck();
+refreshFiles();

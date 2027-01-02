@@ -254,3 +254,23 @@ td.reason { min-width: 220px; }
 .file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .file-row + .file-row { margin-top: 12px; }
 .file-row button:first-of-type { margin-left: auto; }
+
+main, .previews > section { min-width: 0; }
+#checkForm, .previews { margin-top: 18px; }
+.check-controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+.previews { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; overflow-wrap: anywhere; }
+.previews h2 { margin-top: 0; }
+#preview, #source > div, #findings { overflow: auto; max-height: 70vh; }
+#findings { max-height: 26vh; }
+#source > div { white-space: pre-wrap; max-height: 42vh; }
+#preview table { width: max-content; border-collapse: collapse; }
+#preview td { padding: 6px; border: 1px solid var(--border); white-space: pre; }
+.paper { position: relative; margin-bottom: 12px; border: 1px solid var(--border); }
+.paper canvas { display: block; width: 100%; }
+.band { position: absolute; width: 100%; pointer-events: none; }
+#annotation, .finding { display: block; width: 100%; text-align: left; padding: 12px; background: #fff4da; color: #753d00; border: 1px solid #ebc666; border-radius: 7px; margin-bottom: 8px; }
+.finding.applied { color: #214c40; background: #e9f6ef; border-color: #abcdba; }
+.finding[aria-pressed=true] { box-shadow: inset 4px 0 currentColor; }
+#preview .flag, #preview .flag td { background: #ffc40066; }
+@media (max-width: 980px) { .previews { grid-template-columns: 1fr; } }
+.review-controls { margin-bottom: 8px; }
